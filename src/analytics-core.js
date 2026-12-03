@@ -59,7 +59,9 @@ const BOT_ASNS = new Set([
   140641, // Cloudtechtiq Technologies
   34343, // Base IP B.V.
   23033, // Wowrack.com
-  209366 // SEMrush (SEO crawler)
+  209366, // SEMrush (SEO crawler)
+  32934, // Meta (crawlers, link previews)
+  13238 // Yandex (search crawler)
 ])
 
 // Known RSS aggregator UA patterns that include subscriber counts

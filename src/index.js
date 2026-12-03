@@ -104,12 +104,9 @@ async function handleHit (req, env) {
   return new Response('ok')
 }
 
-// Clamps the days query param to a sane range — bad input (negative, NaN)
-// silently fell through to an empty result before this existed. 365 to
-// match the UI's "year" option - it used to cap at 90 while the nav still
-// offered 365, silently returning a quarter of what it claimed to show.
-// Hits older than this are swept nightly, so the dashboard can't be asked
-// for a window that's mostly guaranteed-empty days.
+// Clamps ?days= to 1..RETENTION_DAYS; bad input (negative, NaN) used to
+// fall through to an empty result. Capped at retention since anything
+// older is swept nightly, and the dashboard's longest window matches.
 export const RETENTION_DAYS = 90
 
 export const clampDays = (raw) => {

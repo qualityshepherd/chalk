@@ -82,6 +82,12 @@ test('isDatacenter: known datacenter ASN returns true', () => {
   assert.equal(isDatacenter(136907), true) // Huawei Cloud
 })
 
+// their own crawler networks: people on facebook or yandex browser come from their isp
+test('isDatacenter: meta and yandex crawler networks are bots', () => {
+  assert.equal(isDatacenter(32934), true) // Meta
+  assert.equal(isDatacenter(13238), true) // Yandex
+})
+
 test('isDatacenter: unknown ASN returns false', () => {
   assert.equal(isDatacenter(12345), false)
 })
