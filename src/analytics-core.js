@@ -61,7 +61,10 @@ const BOT_ASNS = new Set([
   23033, // Wowrack.com
   209366, // SEMrush (SEO crawler)
   32934, // Meta (crawlers, link previews)
-  13238 // Yandex (search crawler)
+  13238, // Yandex (search crawler)
+  37963, // Aliyun Computing Co. LTD (Alibaba Cloud China)
+  45102, // Alibaba (US) Technology Co., Ltd.
+  24429 // Zhejiang Taobao Network Co., Ltd.
 ])
 
 // Known RSS aggregator UA patterns that include subscriber counts
