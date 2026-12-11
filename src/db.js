@@ -15,6 +15,21 @@ export async function insertHit (db, hit) {
   await db.prepare('INSERT OR IGNORE INTO domains (domain) VALUES (?)').bind(hit.domain).run()
 }
 
+// where you open chalk from is you for this long
+export const OWNER_IP_DAYS = 30
+
+export async function recordOwnerIp (db, ipHash, now) {
+  await db.prepare(
+    'INSERT INTO owner_ips (ip_hash, last_seen) VALUES (?,?) ON CONFLICT(ip_hash) DO UPDATE SET last_seen=excluded.last_seen'
+  ).bind(ipHash, now).run()
+}
+
+export async function getOwnerIps (db, now) {
+  const { results } = await db.prepare('SELECT ip_hash FROM owner_ips WHERE last_seen >= ?')
+    .bind(now - OWNER_IP_DAYS * 86400000).all()
+  return new Set(results.map(r => r.ip_hash))
+}
+
 export async function incrementBotCount (db, domain, date) {
   await db.prepare(
     'INSERT INTO bot_counts (domain, date, count) VALUES (?,?,1) ON CONFLICT(domain,date) DO UPDATE SET count=count+1'

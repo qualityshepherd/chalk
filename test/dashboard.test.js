@@ -68,6 +68,12 @@ test('aggregate: a day with no data (not yet populated) is skipped, not a crash'
   assert.equal(result.totalHits, 4)
 })
 
+test('aggregate: sums your own hits apart from everyone else\'s', () => {
+  const result = aggregate([{ data: { totalHits: 4, mine: 2 } }, { data: { totalHits: 1, mine: 3 } }])
+  assert.equal(result.totalHits, 5)
+  assert.equal(result.totalMine, 5)
+})
+
 test('aggregate: empty input produces zeroed-out shape, not undefined fields', () => {
   const result = aggregate([])
   assert.equal(result.totalHits, 0)

@@ -48,6 +48,7 @@ export const groupSessions = (hits, days) => {
 export const aggregate = (allData) => {
   let totalHits = 0
   let totalBots = 0
+  let totalMine = 0
   const byPath = {}
   const byCountry = {}
   const byReferrer = {}
@@ -61,6 +62,7 @@ export const aggregate = (allData) => {
     if (!data) continue
     totalHits += data.totalHits || 0
     totalBots += data.bots || 0
+    totalMine += data.mine || 0
     for (const [k, v] of Object.entries(data.byPath || {})) byPath[k] = (byPath[k] || 0) + v
     for (const [k, v] of Object.entries(data.byCountry || {})) byCountry[k] = (byCountry[k] || 0) + v
     for (const [k, v] of Object.entries(data.byReferrer || {})) byReferrer[k] = (byReferrer[k] || 0) + v
@@ -82,7 +84,7 @@ export const aggregate = (allData) => {
     recentHits.push(...(data.recentHits || []))
   }
   recentHits.sort((a, b) => b.ts - a.ts)
-  return { totalHits, totalBots, byPath, byCountry, byReferrer, byRss, byRssClient, byDevice, byHour, byDow, recentHits }
+  return { totalHits, totalBots, totalMine, byPath, byCountry, byReferrer, byRss, byRssClient, byDevice, byHour, byDow, recentHits }
 }
 
 // Not proof of anything - every hit shown here already cleared the

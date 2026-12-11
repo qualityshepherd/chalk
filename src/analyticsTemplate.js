@@ -264,6 +264,7 @@ const render = ({ days: allData, truncated, totalUniques, rssReaders = {} }) => 
     \`<div><strong class="\${statClass(totalUniques)}" title="\${totalUniques}">\${formatNum(totalUniques)}</strong><span>unique</span></div>\` +
     \`<div><strong>\${allData.length}</strong><span>days</span></div>\` +
     \`<div><strong class="\${statClass(stats.totalBots)}" title="\${stats.totalBots}">\${formatNum(stats.totalBots)}</strong><span>🤖 bots</span></div>\` +
+    (stats.totalMine > 0 ? \`<div title="your own visits, from wherever you open chalk; left out of hits and unique"><strong>\${formatNum(stats.totalMine)}</strong><span>🙋 you</span></div>\` : '') +
     (mobilePct !== null ? \`<div><strong>\${mobilePct}%</strong><span>📱 mobile</span></div>\` : '') +
     (totalRssHits > 0 ? \`<div class="has-tip"><strong class="\${statClass(totalRssHits)}" title="\${totalRssHits}">\${formatNum(totalRssHits)}</strong><span>📡 rss</span><div class="tip">\${rssTip}</div></div>\` : '')
 

@@ -2,7 +2,7 @@ import ANALYTICS_TEMPLATE from './analyticsTemplate.js'
 import {
   insertHit, incrementBotCount, queryHits, queryBotCounts, getDomains,
   createNonce, consumeNonce, createSession, getValidSession, deleteSession,
-  getRateLimit, incrementRateLimit, HITS_QUERY_LIMIT, recordUnknownRssUa, purgeExpired
+  getRateLimit, incrementRateLimit, HITS_QUERY_LIMIT, recordUnknownRssUa, purgeExpired, recordOwnerIp, getOwnerIps
 } from './db.js'
 import {
   parseCookies, sessionCookie, clearedSessionCookie, generateNonce, generateSessionToken,
@@ -28,7 +28,11 @@ const SECURITY_HEADERS = {
 async function getSession (req, env) {
   const token = parseCookies(req.headers.get('Cookie'))[COOKIE_NAME]
   if (!token) return null
-  return getValidSession(env.DB, token)
+  const session = await getValidSession(env.DB, token)
+  // wherever you open chalk from is you: your own visits come out of the counts
+  const ip = req.headers.get('cf-connecting-ip')
+  if (session && ip && env.IP_SALT) await recordOwnerIp(env.DB, await hashIp(ip, env.IP_SALT), Date.now()).catch(() => {})
+  return session
 }
 
 function withAuth (handler) {
@@ -131,9 +135,10 @@ const handleAnalyticsData = withAuth(async (req, env) => {
   const since = startDate.getTime()
   const sinceDate = startDate.toISOString().slice(0, 10)
 
-  const [hits, botCounts] = await Promise.all([
+  const [hits, botCounts, ownerIps] = await Promise.all([
     queryHits(env.DB, domain, since),
-    queryBotCounts(env.DB, domain, sinceDate)
+    queryBotCounts(env.DB, domain, sinceDate),
+    getOwnerIps(env.DB, Date.now())
   ])
 
   const botCountMap = new Map(botCounts.map(row => [row.date, row.count]))
@@ -155,7 +160,8 @@ const handleAnalyticsData = withAuth(async (req, env) => {
         byRssClient: {},
         recentHits: [],
         _ips: new Set(),
-        readTimeBots: 0
+        readTimeBots: 0,
+        mine: 0
       })
     }
     return dayMap.get(date)
@@ -184,6 +190,12 @@ const handleAnalyticsData = withAuth(async (req, env) => {
     const date = new Date(hit.ts).toISOString().slice(0, 10)
     if (!dayMap.has(date)) continue
     const day = dayMap.get(date)
+
+    // you, not a visitor: counted apart, past hits too
+    if (hit.ip_hash && ownerIps.has(hit.ip_hash)) {
+      day.mine++
+      continue
+    }
 
     if (hit.rss_feed) {
       const client = hit.rss_client || 'Unknown'
