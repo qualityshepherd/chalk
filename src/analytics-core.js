@@ -27,7 +27,7 @@ const BOT_PATHS = [
 ]
 
 const BOT_UAS = [
-  'discordbot', 'facebookexternalhit', 'linkexpander',
+  'blogroll/', 'discordbot', 'facebookexternalhit', 'linkexpander',
   'preview', 'slackbot', 'twitterbot'
 ]
 

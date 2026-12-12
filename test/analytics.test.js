@@ -14,6 +14,12 @@ test('isBot: normal post path with browser UA is not a bot', () => {
   assert.equal(isBot('/posts/hello', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), false)
 })
 
+// blogroll's robot reading a homepage for its tag, then the roll it points at
+test('isBot: blogroll reading a homepage and its roll is a bot', () => {
+  assert.equal(isBot('/', 'blogroll/0.1 (+https://blogroll.brine.dev)'), true)
+  assert.equal(isBot('/blogroll.txt', 'blogroll/0.1'), true)
+})
+
 test('isBot: root path is not a bot', () => {
   assert.equal(isBot('/', 'Mozilla/5.0'), false)
 })
