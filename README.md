@@ -4,6 +4,8 @@ Centralized analytics for brine.dev apps (brine, discover, rando...)
 
 I got really tired of maintaining analytics in multiple apps, thus chalk was born.
 
+Data and dopamine: enough real signal to make decisions. What's happening, never who. Plus flags!
+
 - **app decides scope**: is this hit even worth sending (skip static
   assets, identify feed routes, etc.). Only the app knows its own routing.
 - **Chalk decides substance**: is this a bot, a datacenter IP, mobile vs
