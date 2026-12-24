@@ -384,6 +384,34 @@ const cityBurstFlaggedIps = (hits) => {
   return flagged
 }
 
+// A proxy pool crawling slowly: one network, a fresh ip for each page, a
+// page every few minutes, so no 15-second burst ever shows. A person keeps
+// their ip and usually loads more than one page; a crowd from one big isp
+// lands on the same page. 10 one-page ips on 10 different pages within six
+// hours is neither
+const POOL_WINDOW_MS = 6 * 60 * 60 * 1000
+const POOL_MIN_PAGES = 10
+
+const poolFlaggedIps = (hits) => {
+  const hitsPerIp = new Map()
+  for (const hit of hits) if (hit.ip_hash) hitsPerIp.set(hit.ip_hash, (hitsPerIp.get(hit.ip_hash) || 0) + 1)
+  const byAsn = new Map()
+  for (const hit of hits) {
+    if (!hit.asn || hitsPerIp.get(hit.ip_hash) !== 1) continue
+    if (!byAsn.has(hit.asn)) byAsn.set(hit.asn, [])
+    byAsn.get(hit.asn).push(hit)
+  }
+  const flagged = new Set()
+  for (const asnHits of byAsn.values()) {
+    asnHits.sort((a, b) => a.ts - b.ts)
+    for (let i = 0; i < asnHits.length; i++) {
+      const window = asnHits.slice(i).filter(hit => hit.ts <= asnHits[i].ts + POOL_WINDOW_MS)
+      if (new Set(window.map(hit => hit.path)).size >= POOL_MIN_PAGES) for (const hit of window) flagged.add(hit.ip_hash)
+    }
+  }
+  return flagged
+}
+
 // Flags IPs, not hits - "this visitor acted like a bot somewhere in here,"
 // not "this specific hit is a bot." Callers decide what to do with that.
 // Exclude RSS/feed hits before calling - feed polling is already-expected
@@ -402,5 +430,6 @@ export const getBotFlaggedIps = (hits) => {
   }
   for (const ip of asnBurstFlaggedIps(hits)) flagged.add(ip)
   for (const ip of cityBurstFlaggedIps(hits)) flagged.add(ip)
+  for (const ip of poolFlaggedIps(hits)) flagged.add(ip)
   return flagged
 }

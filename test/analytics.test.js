@@ -263,6 +263,38 @@ test('getBotFlaggedIps: ignores hits with no ip_hash', () => {
 // content scraper rotating through several IPs on one hosting provider or
 // residential ISP (one page per IP), where no single IP alone crosses the
 // per-IP distinct-path threshold.
+// seen dec 2026: a scraper on a pool of chinese home connections walked
+// every tag page, a new ip per page, a page every few minutes. too slow
+// for any burst, but no person sends a different ip to each page
+const MINUTE = 60 * 1000
+const TAGS = ['art', 'birds', 'cake', 'design', 'food', 'history', 'music', 'pets', 'poetry', 'rss', 'trees', 'writing']
+
+test('getBotFlaggedIps: a pool of ips on one network, one page each, slowly, is flagged', () => {
+  const hits = TAGS.map((tag, i) => ({ ip_hash: `pool-${i}`, asn: 4134, ...hitAt(i * 3 * MINUTE, `/tags/${tag}`) }))
+  const flagged = getBotFlaggedIps(hits)
+  for (let i = 0; i < TAGS.length; i++) assert.equal(flagged.has(`pool-${i}`), true)
+})
+
+test('getBotFlaggedIps: one reader wandering a dozen pages slowly is not', () => {
+  const hits = TAGS.map((tag, i) => ({ ip_hash: 'reader', asn: 7922, ...hitAt(i * 20 * MINUTE, `/tags/${tag}`) }))
+  assert.equal(getBotFlaggedIps(hits).has('reader'), false)
+})
+
+// a link going around: lots of people on one big isp, all on the same page
+test('getBotFlaggedIps: many people on one network landing on the same page are not', () => {
+  const hits = TAGS.map((tag, i) => ({ ip_hash: `person-${i}`, asn: 7922, ...hitAt(i * 3 * MINUTE, '/') }))
+  assert.equal(getBotFlaggedIps(hits).size, 0)
+})
+
+// checking their own blog: the homepage, then their roll, from one ip
+test('getBotFlaggedIps: people on one network each looking up their own blog are not', () => {
+  const hits = TAGS.flatMap((tag, i) => [
+    { ip_hash: `blogger-${i}`, asn: 7922, ...hitAt(i * 3 * MINUTE, '/') },
+    { ip_hash: `blogger-${i}`, asn: 7922, ...hitAt(i * 3 * MINUTE + 5000, `/?domain=${tag}.example`) }
+  ])
+  assert.equal(getBotFlaggedIps(hits).size, 0)
+})
+
 test('getBotFlaggedIps: 4 IPs on the same ASN each loading one distinct page in the burst are all flagged', () => {
   const hits = [
     { ip_hash: 'ip-1', asn: 'AS1234', ...hitAt(0, '/a') },
