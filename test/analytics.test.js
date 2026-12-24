@@ -116,6 +116,14 @@ test('isDatacenter: google crawler networks are bots', () => {
   assert.equal(isDatacenter(19527), true)
 })
 
+// seen dec 2026 on brine.dev: same posts, same minute, from beijing, singapore and santa clara
+test('isDatacenter: the cloud networks behind a synced crawl are bots', () => {
+  assert.equal(isDatacenter(132203), true)
+  assert.equal(isDatacenter(55990), true)
+  assert.equal(isDatacenter(150436), true)
+  assert.equal(isDatacenter(4811), true)
+})
+
 test('isDatacenter: unknown ASN returns false', () => {
   assert.equal(isDatacenter(12345), false)
 })

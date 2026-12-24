@@ -49,6 +49,10 @@ const BOT_ASNS = new Set([
   211590, // Scaleway - Paris scanner
   396982, // Google Cloud
   136907, // Huawei Cloud (Singapore)
+  55990, // Huawei Public Cloud (Beijing)
+  132203, // Aceville / Collyer Quay cloud (Singapore, Santa Clara)
+  150436, // BytePlus (ByteDance cloud)
+  4811, // Volcano Engine (ByteDance cloud, Beijing)
   45090, // Tencent Cloud
   400940, // Railway (app hosting platform)
   47583, // Hostinger
