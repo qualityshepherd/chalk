@@ -27,8 +27,8 @@ const BOT_PATHS = [
 ]
 
 const BOT_UAS = [
-  'blogroll/', 'discordbot', 'facebookexternalhit', 'linkexpander',
-  'preview', 'slackbot', 'twitterbot'
+  'akkoma', 'blogroll/', 'discordbot', 'facebookexternalhit', 'linkexpander',
+  'mastodon', 'misskey', 'pleroma', 'preview', 'slackbot', 'twitterbot'
 ]
 
 const BOT_ASNS = new Set([
@@ -36,6 +36,8 @@ const BOT_ASNS = new Set([
   14061, // DigitalOcean
   14618, // AWS
   15169, // Google Cloud
+  19527, // Google (crawlers, from data center cities only)
+  43515, // Google (crawlers, from data center cities only)
   16276, // OVH
   16509, // AWS
   19551, // Incapsula
@@ -177,10 +179,16 @@ export const parseDevice = (ua) => {
   return MOBILE_RE.test(ua) ? 'mobile' : 'desktop'
 }
 
+// a probe percent-encoded gets past the plain patterns, so check both
+const decoded = path => {
+  try { return decodeURIComponent(path) } catch { return path }
+}
+
 export const isBot = (path, ua = '') => {
   const lower = path.toLowerCase()
+  const plain = decoded(lower)
   return BOT_PREFIXES.some(prefix => lower.startsWith(prefix)) ||
-    BOT_PATHS.some(pattern => lower.includes(pattern)) ||
+    BOT_PATHS.some(pattern => lower.includes(pattern) || plain.includes(pattern)) ||
     BOT_UAS.some(botUa => ua.toLowerCase().includes(botUa))
 }
 

@@ -94,6 +94,28 @@ test('isDatacenter: meta and yandex crawler networks are bots', () => {
   assert.equal(isDatacenter(13238), true) // Yandex
 })
 
+// seen dec 2026: a scanner asking a page to fetch the cloud's credentials,
+// encoded so the plain pattern missed it
+test('isBot: an encoded probe is caught like a plain one', () => {
+  assert.equal(isBot('/?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F', 'Mozilla/5.0'), true)
+  assert.equal(isBot('/?url=http%3A%2F%2F169.254.169.254%2Fmetadata%2Finstance%3Fapi-version%3D2021-02-01', 'Mozilla/5.0'), true)
+  assert.equal(isBot('/?q=%E0%A4%A', 'Mozilla/5.0'), false)
+})
+
+// a boost sends every instance after the link for its preview
+test('isBot: fediverse servers fetching a preview are bots', () => {
+  assert.equal(isBot('/', 'http.rb/5.1.1 (Mastodon/4.2.10; +https://mastodon.social/)'), true)
+  assert.equal(isBot('/', 'Pleroma 2.6.2; https://example.social <admin@example.social>'), true)
+  assert.equal(isBot('/', 'Akkoma 3.10.4; https://example.social <admin@example.social>'), true)
+  assert.equal(isBot('/', 'Misskey/2024.5.0 (https://example.social)'), true)
+})
+
+// google's own crawler networks: ~1,000 hits, every one from a data center city
+test('isDatacenter: google crawler networks are bots', () => {
+  assert.equal(isDatacenter(43515), true)
+  assert.equal(isDatacenter(19527), true)
+})
+
 test('isDatacenter: unknown ASN returns false', () => {
   assert.equal(isDatacenter(12345), false)
 })
