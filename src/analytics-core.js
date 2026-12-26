@@ -70,7 +70,34 @@ const BOT_ASNS = new Set([
   13238, // Yandex (search crawler)
   37963, // Aliyun Computing Co. LTD (Alibaba Cloud China)
   45102, // Alibaba (US) Technology Co., Ltd.
-  24429 // Zhejiang Taobao Network Co., Ltd.
+  24429, // Zhejiang Taobao Network Co., Ltd.
+  // from adactio's and dracos's blocklists, dec 2026, seen in our hits
+  48090, // TECHOFF SRV LIMITED
+  36352, // SolaDrive LLC
+  212238, // code200, UAB (proxies)
+  393886, // UAB code200
+  30058, // UAB code200
+  216014, // BESTDC LIMITED
+  22773, // siaIT d.o.o.
+  31898, // Oracle Cloud
+  21859, // Zenlayer
+  18779, // EGIHosting
+  211680, // INAP
+  207990, // truview LLC (HostRoyale)
+  203020, // truview LLC (HostRoyale)
+  204287, // HostRoyale LLC
+  134450, // Aventice (HostRoyale)
+  55286, // Server Mania
+  197769, // Virtualine Technologies
+  213230, // Hetzner
+  212317, // Hetzner
+  62874, // Wookra
+  216071, // SERVERS TECH FZCO
+  263740, // VA Servers
+  7979, // Servers.com
+  201341, // trafficforce, UAB
+  132817, // DZCRD Networks
+  44051 // Fornex Hosting
 ])
 
 // Known RSS aggregator UA patterns that include subscriber counts

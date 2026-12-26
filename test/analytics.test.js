@@ -512,3 +512,16 @@ test('countRssReaders: page hits and hashless rows never count', () => {
   const hits = [0, 1, 2].flatMap(d => [{ ip_hash: 'x', ts: Date.UTC(2026, 10, 1) + d * DAY }, poll('/f', null, d)])
   assert.deepEqual(countRssReaders(hits), {})
 })
+
+// hosting networks on two bloggers' blocklists (adactio, dracos, dec 2026)
+// that sent us 13,000 page views in three months; names are cloudflare's
+const HOSTING_ASNS = [48090, 36352, 212238, 216014, 22773, 31898, 21859, 18779, 211680, 207990, 55286, 203020, 197769,
+  213230, 212317, 62874, 393886, 216071, 30058, 263740, 204287, 7979, 201341, 132817, 134450, 44051]
+test('isDatacenter: hosting networks from the bloggers\' blocklists are bots', () => {
+  for (const asn of HOSTING_ASNS) assert.equal(isDatacenter(asn), true, `AS${asn}`)
+})
+
+// the same lists name home isps, whose readers are people
+test('isDatacenter: home and mobile isps are not bots', () => {
+  for (const asn of [4134, 4837, 9808, 45899]) assert.equal(isDatacenter(asn), false, `AS${asn}`)
+})
