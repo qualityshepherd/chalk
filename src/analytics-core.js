@@ -12,10 +12,10 @@ const BOT_PREFIXES = [
 
 const BOT_PATHS = [
   '%24', '%3c', '%3e', '%40vite', '%7b', '${', '../', '..\\', '<', '"/',
-  '.asp', '.aspx', '.aws', '.ds_store', '.env',
+  '.asp', '.aspx', '.aws', '.claude/', '.ds_store', '.env',
   '.git', '.npmrc', '.php', '.sql', '.svn', '.vscode',
   '@vite', 'actuator', 'admin', 'alvin9999', 'backup',
-  'cgi-bin', 'composer.json', 'computemetadata', 'config',
+  'cgi-bin', 'claude.md', 'composer.json', 'computemetadata', 'config',
   'console/', 'credentials', 'debug.log',
   'ediscovery', 'ecp/current', 'graphql',
   'https%3a', 'latest/meta-data', 'login.action',

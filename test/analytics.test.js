@@ -525,3 +525,11 @@ test('isDatacenter: hosting networks from the bloggers\' blocklists are bots', (
 test('isDatacenter: home and mobile isps are not bots', () => {
   for (const asn of [4134, 4837, 9808, 45899]) assert.equal(isDatacenter(asn), false, `AS${asn}`)
 })
+
+// seen dec 2026: scanners hunting claude code config, which can hold keys
+test('isBot: probes for claude code config are bots', () => {
+  assert.equal(isBot('/.claude/settings.json', 'Mozilla/5.0'), true)
+  assert.equal(isBot('/.claude/settings.local.json', 'Mozilla/5.0'), true)
+  assert.equal(isBot('/CLAUDE.md', 'Mozilla/5.0'), true)
+  assert.equal(isBot('/posts/what-claude-wrote', 'Mozilla/5.0'), false)
+})
