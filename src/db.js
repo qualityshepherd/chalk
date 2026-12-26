@@ -2,13 +2,13 @@ import { isSessionExpired, isNonceExpired, hashToken, SESSION_TTL_MS } from './a
 
 export async function insertHit (db, hit) {
   await db.prepare(
-    'INSERT INTO hits (domain, ts, path, country, city, region, device, referrer, ip_hash, asn, rss_feed, rss_subs, rss_client, as_organization, http_protocol, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+    'INSERT INTO hits (domain, ts, path, country, city, region, device, referrer, ip_hash, asn, rss_feed, rss_subs, rss_client, as_organization, http_protocol, status, signals) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
   ).bind(
     hit.domain, hit.ts, hit.path, hit.country || null, hit.city || null,
     hit.region || null, hit.device || null, hit.referrer || null,
     hit.ip_hash || null, hit.asn || null,
     hit.rss_feed || null, hit.rss_subs || null, hit.rss_client || null,
-    hit.as_organization || null, hit.http_protocol || null, hit.status ?? null
+    hit.as_organization || null, hit.http_protocol || null, hit.status ?? null, hit.signals || null
   ).run()
   // Keeps the domain nav's source cheap - getDomains() reads this instead of
   // scanning the full (unboundedly growing) hits table on every dashboard load.

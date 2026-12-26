@@ -10,7 +10,7 @@ import {
   SESSION_TTL_MS, LOGIN_RATE_LIMIT_MAX_ATTEMPTS, LOGIN_RATE_LIMIT_WINDOW_MS,
   CHALLENGE_RATE_LIMIT_MAX_ATTEMPTS, CHALLENGE_RATE_LIMIT_WINDOW_MS
 } from './auth.js'
-import { isBot, isDatacenter, parseDevice, parseRssSubscribers, classifyRssClient, hashIp, sanitizeHitPayload, getBotFlaggedIps, isScriptedHit, countRssReaders } from './analytics-core.js'
+import { isBot, isDatacenter, parseDevice, parseRssSubscribers, classifyRssClient, hashIp, sanitizeHitPayload, getBotFlaggedIps, isScriptedHit, countRssReaders, browserSignals } from './analytics-core.js'
 
 const COOKIE_NAME = 'chalk_session'
 
@@ -78,6 +78,7 @@ async function handleHit (req, env) {
   const rss = rssFeed ? parseRssSubscribers(ua) : null
   const rssClient = rssFeed ? classifyRssClient(ua) : null
   const ipHash = await hashIp(ip, env.IP_SALT)
+  const signals = await browserSignals(hit.signals)
 
   await insertHit(env.DB, {
     domain,
@@ -95,7 +96,8 @@ async function handleHit (req, env) {
     rss_client: rssClient,
     as_organization: asOrganization,
     http_protocol: httpProtocol,
-    status
+    status,
+    signals: signals ? JSON.stringify(signals) : null
   }).catch(() => {})
 
   // Temporary: samples raw UAs behind "Unknown" RSS clients so the pattern

@@ -297,7 +297,7 @@ export const sanitizeTimestamp = (ts, now = Date.now()) => {
 export const sanitizeHitPayload = (payload, now = Date.now()) => {
   const {
     domain, path, country, city, region, referrer, asn, ua, ip,
-    rss_feed: rssFeed, ts, as_organization: asOrganization, http_protocol: httpProtocol, status
+    rss_feed: rssFeed, ts, as_organization: asOrganization, http_protocol: httpProtocol, status, signals
   } = payload || {}
 
   if (!isValidDomain(domain)) return null
@@ -320,7 +320,52 @@ export const sanitizeHitPayload = (payload, now = Date.now()) => {
     rssFeed: bounded(rssFeed, 200),
     asOrganization: bounded(asOrganization, 200),
     httpProtocol: bounded(httpProtocol, 20),
-    status: Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined
+    status: Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined,
+    signals: boundedSignals(signals)
+  }
+}
+
+const SIGNAL_FIELDS = ['fetchMode', 'fetchDest', 'fetchSite', 'fetchUser', 'lang', 'accept', 'encoding', 'clientHints', 'platform', 'upgrade', 'priority', 'tlsVersion', 'tlsGroup', 'tlsCiphers', 'tlsExtensions', 'tlsHelloLength']
+
+// only the fields browserSignals reads, strings cut short, rtt a number
+const boundedSignals = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const kept = {}
+  for (const field of SIGNAL_FIELDS) if (typeof raw[field] === 'string') kept[field] = raw[field].slice(0, 300)
+  if (Number.isFinite(raw.rtt)) kept.rtt = raw.rtt
+  return kept
+}
+
+const shortHash = async (text) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(digest)).slice(0, 6).map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+const cut = (value, max) => typeof value === 'string' && value ? value.slice(0, max) : null
+
+// what a browser sends opening a page and a script often doesn't, boiled
+// down. client names the tls software - every copy of one chrome shares it -
+// so it says what's asking, never who
+export const browserSignals = async (raw) => {
+  if (!raw) return null
+  const tls = [raw.tlsCiphers, raw.tlsExtensions, raw.tlsHelloLength]
+  const encodings = String(raw.encoding || '').toLowerCase()
+  return {
+    mode: cut(raw.fetchMode, 20),
+    dest: cut(raw.fetchDest, 20),
+    site: cut(raw.fetchSite, 20),
+    user: raw.fetchUser === '?1',
+    lang: cut(String(raw.lang || '').split(',')[0].split(';')[0].trim(), 20),
+    html: /text\/html/i.test(String(raw.accept || '')),
+    enc: ['br', 'zstd'].filter(name => encodings.includes(name)).join(' ') || null,
+    hints: Boolean(raw.clientHints),
+    platform: cut(String(raw.platform || '').replace(/"/g, ''), 20),
+    upgrade: raw.upgrade === '1',
+    priority: Boolean(raw.priority),
+    tls: cut(raw.tlsVersion, 10),
+    group: cut(raw.tlsGroup, 30),
+    client: tls.every(part => typeof part === 'string' && part) ? await shortHash(tls.join('\n')) : null,
+    rtt: Number.isFinite(raw.rtt) ? Math.round(raw.rtt) : null
   }
 }
 
