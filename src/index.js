@@ -232,7 +232,7 @@ const handleAnalyticsData = withAuth(async (req, env) => {
     }
     day.byDevice[hit.device || 'desktop'] = (day.byDevice[hit.device || 'desktop'] || 0) + 1
     if (day.recentHits.length < 100) {
-      day.recentHits.push({ ts: hit.ts, path: hit.path, country: hit.country, region: hit.region, city: hit.city, ip: hit.ip_hash, referrer: hit.referrer, device: hit.device, asn: hit.asn, asOrganization: hit.as_organization, httpProtocol: hit.http_protocol, status: hit.status })
+      day.recentHits.push({ ts: hit.ts, path: hit.path, country: hit.country, region: hit.region, city: hit.city, ip: hit.ip_hash, referrer: hit.referrer, device: hit.device, asn: hit.asn, asOrganization: hit.as_organization, httpProtocol: hit.http_protocol, status: hit.status, signals: parseSignals(hit.signals) })
     }
   }
 
@@ -315,6 +315,9 @@ async function handleDashboard (req, env) {
   if (!session) return new Response(null, { status: 302, headers: { Location: '/login' } })
   return new Response(ANALYTICS_TEMPLATE, { headers: { 'Content-Type': 'text/html;charset=UTF-8', ...SECURITY_HEADERS } })
 }
+
+// a stored row's signals, or null for rows from before them (or a bad one)
+const parseSignals = (text) => { try { return text ? JSON.parse(text) : null } catch { return null } }
 
 export default {
   async fetch (req, env, ctx) {

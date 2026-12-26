@@ -110,8 +110,13 @@ const HUMAN_DETECTORS = [
   // the actual org name, not just "residential ISP" - naming it is more
   // convincing (and more fun) than a generic category.
   { name: 'residentialIsp', test: (hit) => !!hit.asOrganization && RESIDENTIAL_ORGS.some((org) => hit.asOrganization.toLowerCase().includes(org)), label: (hit) => hit.asOrganization },
-  // "Private Relay" is the actually interesting fact, not "Apple Inc".
-  { name: 'privateRelay', test: (hit) => !!hit.asOrganization && hit.asOrganization.toLowerCase().includes('apple'), label: () => 'Private Relay' }
+  // from the browser signals (chalk's browserSignals). no private relay: it
+  // leaves through partners' networks, and apple's own carries applebot
+  { name: 'browserPage', test: (hit) => realBrowserPage(hit.signals), label: () => 'opened as a page' },
+  // a browser only sends Sec-Fetch-User when a person started the navigation
+  { name: 'clicked', test: (hit) => hit.signals?.user === true, label: () => 'clicked or typed' },
+  { name: 'language', test: (hit) => !!hit.signals?.lang, label: (hit) => hit.signals.lang },
+  { name: 'modernTls', test: (hit) => /mlkem/i.test(hit.signals?.group || ''), label: () => 'current browser TLS' }
   // Dropped modernProtocol (HTTP/2 or HTTP/3): table stakes for real
   // browsers, but also the default for a lot of bot tooling now (Go's
   // net/http negotiates HTTP/2 with no config, headless browsers are full
@@ -121,3 +126,13 @@ const HUMAN_DETECTORS = [
 
 // HTTP/1.1 hits never get here - the server counts them as bots (isScriptedHit).
 export const humanSignals = (hit) => HUMAN_DETECTORS.filter((d) => d.test(hit)).map((d) => d.label(hit))
+
+// every browser sends these opening a page; a script has to fake all four
+function realBrowserPage (signals) {
+  return !!signals && signals.mode === 'navigate' && signals.dest === 'document' && signals.upgrade === true && signals.html === true
+}
+
+// the orange face: as human as a request can show. two strong kinds of
+// evidence at once - a real browser opened the page and a person started
+// it. one weak sign plus another (a phone, a home isp) never adds up to this
+export const asHumanAsWeCanTell = (hit) => realBrowserPage(hit.signals) && hit.signals.user === true

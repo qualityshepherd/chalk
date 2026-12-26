@@ -57,3 +57,13 @@ test('analytics: nobody signed in, nobody recorded', async () => {
   assert.equal(res.status, 401)
   assert.deepEqual(rows(db, 'SELECT * FROM owner_ips'), [])
 })
+
+// the page judges each hit's face, so it needs the hit's signals
+test('analytics: a recent hit carries its signals', async () => {
+  const db = makeDb()
+  const env = { DB: db, IP_SALT: SALT }
+  await insertHit(db, { domain: 'blogroll.example', ts: Date.now() - 60000, path: '/', ip_hash: await hashIp(STRANGER, SALT), signals: JSON.stringify({ mode: 'navigate', user: true }) })
+  const res = await worker.fetch(analytics({ ...await signedIn(db), 'cf-connecting-ip': ME }), env, { waitUntil: () => {} })
+  const [hit] = (await res.json()).days[0].data.recentHits
+  assert.deepEqual(hit.signals, { mode: 'navigate', user: true })
+})

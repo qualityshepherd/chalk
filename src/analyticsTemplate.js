@@ -19,7 +19,7 @@ export default `<!DOCTYPE html>
   <div id="logs"></div>
 </div>
 <script type="module">
-import { aggregate, groupSessions, humanSignals } from '/analytics-core.js'
+import { aggregate, groupSessions, humanSignals, asHumanAsWeCanTell } from '/analytics-core.js'
 
 const params = new URLSearchParams(location.search)
 const days = parseInt(params.get('days') || '1')
@@ -156,12 +156,10 @@ const SMILEY_ICON = '<svg viewBox="0 0 24 24" width="17" height="17"><circle cx=
 const extrasCell = (hit, rawRef) => {
   let face = ''
   const signals = humanSignals(hit)
-  // Accent color means mobile specifically, not "2+ signals of any kind" -
-  // a real ISP plus a modern protocol together isn't proof of anything (a
-  // scraper running on a residential connection clears both), and treating
-  // that combination as stronger evidence than mobile alone was wrong.
+  // orange: as human as chalk can tell (asHumanAsWeCanTell). grey: some
+  // evidence. the hover names every reason either way
   if (signals.length > 0) {
-    face = \`<span class="\${signals.includes('mobile') ? 'strong' : ''}" title="\${escapeHtml(signals.join(' + '))}">\${SMILEY_ICON}</span>\`
+    face = \`<span class="\${asHumanAsWeCanTell(hit) ? 'strong' : ''}" title="\${escapeHtml(signals.join(' + '))}">\${SMILEY_ICON}</span>\`
   }
   const ref = rawRef
     ? \`<span class="has-tip" data-ref="\${escapeHtml(rawRef)}" onclick="event.stopPropagation();copyRef(this)" title="click to copy">↗<div class="tip">\${escapeHtml(rawRef)}</div></span>\`

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { aggregate, groupSessions, humanSignals } from '../public/analytics-core.js'
+import { aggregate, groupSessions, humanSignals, asHumanAsWeCanTell } from '../public/analytics-core.js'
 
 // aggregate
 test('aggregate: sums totalHits and totalBots across days', () => {
@@ -148,4 +148,32 @@ test('groupSessions: status passes through unmodified when present (no default -
 test('humanSignals: phone on a home ISP gets both signals, a bare desktop gets none', () => {
   assert.deepEqual(humanSignals({ device: 'mobile', asOrganization: 'Comcast Cable Communications' }), ['mobile', 'Comcast Cable Communications'])
   assert.deepEqual(humanSignals({ device: 'desktop', asOrganization: 'HostPapa' }), [])
+})
+
+// a browser opening a page someone clicked, as browserSignals boils it down
+const CLICKED = { mode: 'navigate', dest: 'document', user: true, upgrade: true, html: true, hints: true, lang: 'en-US', group: 'X25519MLKEM768' }
+
+test('humanSignals: a browser page someone clicked names each reason', () => {
+  assert.deepEqual(humanSignals({ device: 'desktop', signals: CLICKED }), ['opened as a page', 'clicked or typed', 'en-US', 'current browser TLS'])
+})
+
+test('humanSignals: a page fetched with none of a browser\'s headers has no reasons', () => {
+  assert.deepEqual(humanSignals({ device: 'desktop', signals: { mode: null, user: false, lang: null, group: 'X25519' } }), [])
+})
+
+// apple's own network carries applebot; private relay leaves through
+// partners' networks, so "apple" never meant private relay
+test('humanSignals: apple\'s network is not a reason', () => {
+  assert.deepEqual(humanSignals({ device: 'desktop', asOrganization: 'Apple Inc.' }), [])
+})
+
+// orange: the strongest evidence a request can carry, two strong kinds at once
+test('asHumanAsWeCanTell: a real browser page that a person started', () => {
+  assert.equal(asHumanAsWeCanTell({ signals: CLICKED }), true)
+})
+
+test('asHumanAsWeCanTell: no click, or no browser, or only a phone, is not enough', () => {
+  assert.equal(asHumanAsWeCanTell({ signals: { ...CLICKED, user: false } }), false)
+  assert.equal(asHumanAsWeCanTell({ signals: { ...CLICKED, mode: null } }), false)
+  assert.equal(asHumanAsWeCanTell({ device: 'mobile' }), false)
 })

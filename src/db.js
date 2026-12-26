@@ -43,7 +43,7 @@ export const HITS_QUERY_LIMIT = 20000
 
 export async function queryHits (db, domain, since) {
   const { results } = await db.prepare(
-    `SELECT ts, path, country, city, region, device, referrer, ip_hash, asn, rss_feed, rss_subs, rss_client, as_organization, http_protocol, status FROM hits WHERE domain=? AND ts>=? ORDER BY ts DESC LIMIT ${HITS_QUERY_LIMIT}`
+    `SELECT ts, path, country, city, region, device, referrer, ip_hash, asn, rss_feed, rss_subs, rss_client, as_organization, http_protocol, status, signals FROM hits WHERE domain=? AND ts>=? ORDER BY ts DESC LIMIT ${HITS_QUERY_LIMIT}`
   ).bind(domain, since).all()
   return results
 }
